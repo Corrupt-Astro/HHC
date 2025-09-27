@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harmonious Health Center - Optimized Wellness Solutions</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Comic Neue (The anti-professional font) -->
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400,700&display=swap" rel="stylesheet">
+    <!-- Load Tone.js for maximum auditory annoyance -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+    <style>
+        /* Define the core font as unprofessional, but mix in generic sans for a 'corporate' attempt */
+        body {
+            font-family: 'Comic Neue', cursive;
+        }
+        h1, h2, h3, h4 {
+            font-family: sans-serif; /* Jarring contrast with Comic Neue */
+            font-weight: 700;
+        }
+
+        /* Remove old blinking animation */
+        .blinking-text {
+            animation: none;
+        }
+
+        /* Hide the ugly scroll bar on the body if it tries to appear due to the fixed-width section */
+        body {
+            overflow-x: hidden;
+        }
+
+        /* Custom style for the intentionally narrow, non-responsive content wrapper */
+        .fixed-content-width {
+            max-width: 900px; /* Wider now, but still fixed and terrible on small screens */
+            width: 95%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Custom style for the unsettling low-res image - now aggressively corporate and generic */
+        .unsettling-image {
+            filter: grayscale(80%) blur(0.5px); /* Make it look like a bad stock photo */
+            border: 5px solid #4e342e; /* Institutional Dark Brown */
+            opacity: 0.9;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 text-sky-900 min-h-screen p-0 m-0">
+
+    <!-- JavaScript for the Unsettling Sound Loop (Heart Monitor Beep) and Error Box -->
+    <script>
+        // Global variables for Tone.js
+        let synth = null;
+        let loop = null;
+        let isPlaying = false;
+
+        // Function to create and start the horrible sound
+        function startBeeping() {
+            if (isPlaying) return;
+
+            // Start Tone.js context
+            Tone.start();
+
+            // Use a simple Monosynth (square wave is generally jarring)
+            synth = new Tone.MonoSynth({
+                oscillator: { type: "square" },
+                envelope: {
+                    attack: 0.005,
+                    decay: 0.1,
+                    sustain: 0.05,
+                    release: 0.2
+                },
+                filterEnvelope: {
+                    attack: 0.006,
+                    decay: 0.2,
+                    sustain: 0.1,
+                    release: 0.1,
+                    baseFrequency: 200,
+                    octaves: 3
+                }
+            }).toDestination();
+
+            // Create a looping event (the "heart monitor" sound)
+            loop = new Tone.Loop(time => {
+                // Play a high, unsettling frequency
+                synth.triggerAttackRelease("G5", "16n", time);
+            }, "0.7s"); // Beeps every 0.7 seconds
+
+            loop.start(0);
+            Tone.Transport.start();
+            isPlaying = true;
+
+            document.getElementById('audio-button-container').innerHTML = `
+                <button onclick="stopBeeping()" class="bg-red-600 text-white p-3 rounded-md shadow-lg hover:shadow-xl transition duration-150">
+                    Mute Auditory Stimulus
+                </button>
+            `;
+            console.log("Unsettling audio loop started.");
+        }
+
+        // Function to stop the sound
+        function stopBeeping() {
+            if (loop) loop.stop(0);
+            if (synth) synth.dispose();
+            Tone.Transport.stop();
+            isPlaying = false;
+            document.getElementById('audio-button-container').innerHTML = `
+                <button onclick="startBeeping()" class="bg-green-600 text-white border-2 border-red-800 px-6 py-3 text-xl font-bold rounded-none shadow-md">
+                    Initiate Required Auditory Monitoring Loop
+                </button>
+            `;
+            console.log("Audio loop stopped.");
+        }
+
+        // Custom Modal replacement for alert()
+        function showCustomModal(message) {
+            const modal = document.getElementById('custom-modal');
+            const modalMessage = document.getElementById('modal-message');
+            modalMessage.textContent = message;
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        // Simulate main form submission error
+        function submitForm(event) {
+            event.preventDefault();
+            // Intentionally fail the form submission 100% of the time with 'professional' error jargon
+            showCustomModal("ERROR 910: Critical Data Flow Interruption. Your Patient Flow Metrics Optimization request has failed due to unaddressed legacy system dependencies. Kindly retry in 3-5 business quarters.");
+        }
+
+        // NEW: Function to toggle the login modal visibility
+        function toggleLoginModal(show) {
+            const modal = document.getElementById('login-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        // NEW: Function to handle the always-failing login attempt
+        function submitLoginForm(event) {
+            event.preventDefault();
+            toggleLoginModal(false); // Close the login form
+            
+            // Per request: Always say wrong user or pass
+            showCustomModal("ACCESS DENIED: The credentials provided do not align with our current authentication schema. Ensure caps lock is active and try again, or consult your regional compliance officer.");
+        }
+
+        // NEW: Function to handle the 'Forgot Password' teleportation
+        function teleportToFinePrint() {
+            toggleLoginModal(false); // Close the modal
+            
+            // Per request: "Teleports" the user to the hidden, fine-print footer section
+            const footer = document.querySelector('footer');
+            if (footer) {
+                // Scroll instantly to the footer
+                footer.scrollIntoView({ behavior: 'smooth' });
+            }
+            // Display a message explaining the 'teleportation' (using the existing error modal for extra confusion)
+            setTimeout(() => {
+                showCustomModal("PASSWORD RESET PROTOCOL INITIATED: Your session has been redirected to the mandatory Legal Framework Disclosure Zone for identity verification. Please review Section 4.A for next steps.");
+            }, 800);
+        }
+
+        // Initialize the custom modal, appointment form, AND NEW LOGIN FORM listener on load
+        window.onload = function() {
+            const appointmentForm = document.getElementById('appointment-form');
+            if (appointmentForm) {
+                appointmentForm.addEventListener('submit', submitForm);
+            }
+            
+            // NEW: Attach listener to the new login form
+            const loginForm = document.getElementById('login-form');
+            if (loginForm) {
+                loginForm.addEventListener('submit', submitLoginForm);
+            }
+        };
+
+    </script>
+
+    <!-- CUSTOM MODAL (Instead of alert()) - Now with hyper-formal error messages -->
+    <div id="custom-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex justify-center items-center z-50 p-4">
+        <div class="bg-white border-8 border-red-500 shadow-2xl p-6 w-full max-w-lg text-sky-900 text-center">
+            <h2 class="text-4xl font-extrabold mb-4 border-b-2 border-sky-900 pb-2">CRITICAL SYSTEM FAILURE</h2>
+            <p id="modal-message" class="text-lg mb-6 italic text-gray-700"></p>
+            <button onclick="closeModal()" class="bg-sky-700 text-white px-6 py-3 text-lg font-bold hover:bg-sky-500 transition duration-150 rounded-none">
+                Acknowledge and Terminate Session
+            </button>
+        </div>
+    </div>
+    <!-- END CUSTOM MODAL -->
+
+    <!-- NEW LOGIN MODAL (Fixed Overlay) -->
+    <div id="login-modal" class="hidden fixed inset-0 bg-sky-900 bg-opacity-95 flex justify-center items-center z-50 p-4">
+        <div class="bg-white border-8 border-slate-600 shadow-2xl p-8 w-full max-w-md text-sky-900">
+            <h2 class="text-3xl font-extrabold mb-6 border-b-2 border-red-600 pb-2 text-center">MANDATORY PORTAL AUTHENTICATION</h2>
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label for="username" class="block text-lg font-bold text-sky-900" style="font-family: sans-serif;">System Username:</label>
+                    <input type="text" id="username" required class="w-full p-3 border-2 border-slate-600 bg-gray-100 focus:ring-0 focus:border-red-600 rounded-none text-sky-900" placeholder="Required Legacy ID">
+                </div>
+                <div>
+                    <label for="password" class="block text-lg font-bold text-sky-900" style="font-family: sans-serif;">Encrypted Access Key:</label>
+                    <input type="password" id="password" required class="w-full p-3 border-2 border-slate-600 bg-gray-100 focus:ring-0 focus:border-red-600 rounded-none text-sky-900" placeholder="Minimum 24 Characters">
+                </div>
+                
+                <button type="submit" class="w-full bg-red-600 text-white font-extrabold py-3 text-xl hover:bg-red-700 transition duration-300 shadow-lg border-2 border-black rounded-none mt-6">
+                    PROCEED TO FINANCIAL INTERFACE
+                </button>
+            </form>
+            
+            <div class="text-center mt-4">
+                <a href="javascript:void(0)" onclick="teleportToFinePrint()" class="text-sm text-sky-700 underline hover:text-red-600 italic">
+                    Data Key Retrieval Process (Forgot Password)
+                </a>
+            </div>
+
+            <button onclick="toggleLoginModal(false)" class="absolute top-2 right-4 text-3xl font-extrabold text-slate-600 hover:text-red-600">&times;</button>
+        </div>
+    </div>
+    <!-- END LOGIN MODAL -->
+
+    <!-- Header Section: Sterile, Generic, and Low-Contrast -->
+    <header class="bg-white text-sky-900 p-4 border-b-4 border-slate-400 shadow-xl sticky top-0 z-10">
+        <div class="fixed-content-width mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <h1 class="text-5xl font-black mb-2 tracking-tighter leading-none text-red-600">
+                    HHC <span class="text-sky-900 text-2xl font-light italic">v3.1 Beta</span>
+                </h1>
+                <h2 class="text-xl italic font-normal text-gray-700 mt-2 md:mt-0">
+                    Synergistic Wellness Solutions for Optimal Patient Outcomes.
+                </h2>
+            </div>
+        </div>
+        <!-- Navigation Menu (Intentional hyper-generic and confusing links) -->
+        <nav class="mt-4 bg-slate-200 p-2 border-y border-slate-400">
+            <div class="fixed-content-width mx-auto flex flex-wrap justify-center text-base font-bold text-gray-700">
+                <a href="#" class="mx-3 my-1 p-2 bg-slate-300 hover:bg-slate-400 transition duration-100 border border-slate-500">Service Offerings</a>
+                <a href="#" class="mx-3 my-1 p-2 bg-slate-300 hover:bg-slate-400 transition duration-100 border border-slate-500">Provider Resources</a>
+                <!-- UPDATED LINK to open the login modal -->
+                <a href="javascript:void(0)" onclick="toggleLoginModal(true)" class="mx-3 my-1 p-2 bg-red-500 text-white hover:bg-red-700 transition duration-100 border border-red-800">Billing Portal LOGIN (Mandatory)</a>
+                <a href="#" class="mx-3 my-1 p-2 bg-slate-300 hover:bg-slate-400 transition duration-100 border border-slate-500">Compliance & Regulatory</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content Wrapper (Fixed width makes it look cramped on large screens and broken on small screens) -->
+    <main class="p-4 md:p-8 fixed-content-width mx-auto">
+
+        <!-- URGENT ANNOUNCEMENT SECTION (Now a horrible auto-scrolling marquee) -->
+        <section class="bg-red-100 text-red-800 p-3 mb-8 text-center border-4 border-solid border-red-500 shadow-lg">
+            <h3 class="text-xl font-extrabold mb-1">DATA FLOW ANNOUNCEMENT</h3>
+            <div class="text-sm font-light text-black bg-yellow-200">
+                <!-- MARQUEE TAG: The ultimate sign of a horrible website trying too hard -->
+                <marquee behavior="scroll" direction="left" scrollamount="10" class="py-1">
+                    ***ATTENTION: Server Migration Phase II is underway. All critical patient data access is currently subject to unpredictable latency fluctuations. Do not attempt to schedule procedures requiring pre-authorization at this time. We apologize for this required inconvenience.***
+                </marquee>
+            </div>
+        </section>
+
+        <!-- Content Columns (Now hyper-dense and corporate) -->
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+            
+            <!-- Left Column: Unsettling Corporate Imagery -->
+            <div class="w-full lg:w-1/2 p-4 bg-white border border-gray-300 shadow-md">
+                <h4 class="text-2xl font-bold mb-4 text-center text-sky-700">Our Interdisciplinary Approach</h4>
+                <!-- Generic placeholder image for corporate stock photo feel -->
+                <img src="https://placehold.co/800x450/cccccc/333333?text=Handshake+Over+Generic+Blueprint" alt="Aggressively generic image of people shaking hands over a spreadsheet" class="w-full h-auto unsettling-image object-cover" onerror="this.onerror=null; this.src='https://placehold.co/800x450/cccccc/333333?text=Error:+Image+Missing+Necessary+Metadata'">
+                <p class="text-sm mt-4 text-gray-700 leading-relaxed font-normal" style="font-family: 'Comic Neue', cursive;">
+                    Harmonious Health Center maintains a commitment to **synergistic patient-centric methodologies**. Our dedicated team leverages proprietary, cross-platform diagnostic interfaces to ensure optimized flow metrics across all clinical and administrative verticals. We are **proactive** in addressing potential resource allocation conflicts, ensuring that your wellness journey aligns seamlessly with our **operational efficiency targets**.
+                </p>
+            </div>
+
+            <!-- Right Column: Bad Form and Sound Button (still using unprofessional, poor contrast colors) -->
+            <div class="w-full lg:w-1/2 bg-slate-200 p-6 border-4 border-red-600 shadow-2xl">
+                <h4 class="text-3xl font-extrabold mb-4 text-center text-red-600">ACCESS PORTAL INITIATION</h4>
+                <p class="text-xs mb-4 italic text-sky-900 text-center">
+                    Initiating contact requires full data set submission. Incomplete fields will result in immediate system de-prioritization.
+                </p>
+
+                <!-- Audio Activation Button - made to look like a generic corporate call-to-action -->
+                <div id="audio-button-container" class="text-center my-6">
+                     <button onclick="startBeeping()" class="bg-green-600 text-white border-2 border-red-800 px-6 py-3 text-xl font-bold rounded-none shadow-md">
+                        Initiate Required Auditory Monitoring Loop
+                    </button>
+                </div>
+                
+                <!-- Broken Appointment Form - now with generic, required fields -->
+                <form id="appointment-form" class="space-y-4 font-normal" style="font-family: 'Comic Neue', cursive;">
+                    <div>
+                        <label for="name" class="block text-lg font-bold text-sky-900">Primary Stakeholder Name (Legal Entity):</label>
+                        <input type="text" id="name" required class="w-full p-2 border-2 border-sky-900 bg-white focus:ring-0 focus:border-red-600 rounded-none">
+                    </div>
+                    <div>
+                        <label for="ssn" class="block text-lg font-bold text-sky-900">Government Identifier (For Compliance Audits):</label>
+                        <input type="password" id="ssn" required class="w-full p-2 border-2 border-sky-900 bg-white focus:ring-0 focus:border-red-600 rounded-none">
+                    </div>
+                    <div>
+                        <label for="ailment" class="block text-lg font-bold text-sky-900">Brief Statement of Current Health Metric Anomaly (3-5 Words):</label>
+                        <textarea id="ailment" required class="w-full p-2 border-2 border-sky-900 bg-white focus:ring-0 focus:border-red-600 rounded-none h-16"></textarea>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <input type="checkbox" id="consent" required class="h-6 w-6 border-red-600 text-red-600 focus:ring-red-600">
+                        <label for="consent" class="text-xs text-sky-900 italic">I acknowledge the mandatory, non-negotiable Terms of Service (v4.0.1) regarding liability transference.</label>
+                    </div>
+                    <button type="submit" class="w-full bg-sky-700 text-white font-extrabold py-3 text-xl hover:bg-sky-500 transition duration-300 shadow-lg border-2 border-black rounded-none">
+                        SUBMIT DATA PACKAGE FOR REVIEW
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer Section: Unreadable Fine Print in Hyper-Formal Tone -->
+    <footer class="mt-12 p-2 bg-sky-900 text-gray-300 border-t-8 border-solid border-red-600">
+        <div class="text-center fixed-content-width mx-auto">
+            <p class="text-xs font-light tracking-wide leading-4 italic text-yellow-300" style="font-size: 9px;">
+                © 2024 Harmonious Health Center, L.P. All rights reserved. Access to this digital repository is contingent upon absolute adherence to the governing legal framework. Confidentiality protocols are subject to external auditing and legislative mandates. The provision of any medical recommendation contained within this site is strictly hypothetical and should not be construed as actionable clinical guidance. Operating efficiency metrics are subject to proprietary resource management algorithms and are not publicly disclosed. Unauthorized data harvesting will result in immediate termination of the session and notification of relevant authorities.
+            </p>
+            <p class="text-sm mt-1 text-white font-bold tracking-widest">
+                CORPORATE HEADQUARTERS: Unit B-4, 123 Industrial Park, Legacy Systems Sector.
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>
