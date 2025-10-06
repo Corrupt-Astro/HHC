@@ -3,332 +3,916 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Harmonious Health Center - Optimized Wellness Solutions</title>
-    <!-- Load Tailwind CSS -->
+    <title>Warframe Quests: The Full Story Arcs</title>
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Load Comic Neue (The anti-professional font) -->
-    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400,700&display=swap" rel="stylesheet">
-    <!-- Load Tone.js for maximum auditory annoyance -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
     <style>
-        /* Define the core font as unprofessional, but mix in generic sans for a 'corporate' attempt */
+        /* Custom Font Import */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
         body {
-            font-family: 'Comic Neue', cursive;
+            font-family: 'Inter', sans-serif;
         }
-        h1, h2, h3, h4 {
-            font-family: sans-serif; /* Jarring contrast with Comic Neue */
-            font-weight: 700;
+        /* Warframe-inspired dark gradient background */
+        .wf-bg {
+            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
         }
-
-        /* Remove old blinking animation */
-        .blinking-text {
-            animation: none;
+        /* Styling for the rich text in the details panel */
+        #quest-panel-content ul {
+            list-style-type: disc;
+            margin-left: 1.5rem;
+            padding-left: 0.5rem;
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
         }
-
-        /* Hide the ugly scroll bar on the body if it tries to appear due to the fixed-width section */
-        body {
-            overflow-x: hidden;
-        }
-
-        /* Custom style for the intentionally narrow, non-responsive content wrapper */
-        .fixed-content-width {
-            max-width: 900px; /* Wider now, but still fixed and terrible on small screens */
-            width: 95%;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        /* Custom style for the unsettling low-res image - now aggressively corporate and generic */
-        .unsettling-image {
-            filter: grayscale(80%) blur(0.5px); /* Make it look like a bad stock photo */
-            border: 5px solid #4e342e; /* Institutional Dark Brown */
-            opacity: 0.9;
+        #quest-panel-content li {
+            margin-bottom: 0.25rem;
+            color: #ccc; /* Slightly lighter text for list items */
         }
     </style>
-</head>
-
-<body class="bg-gray-100 text-sky-900 min-h-screen p-0 m-0">
-
-    <!-- JavaScript for the Unsettling Sound Loop (Heart Monitor Beep) and Error Box -->
     <script>
-        // Global variables for Tone.js
-        let synth = null;
-        let loop = null;
-        let isPlaying = false;
-
-        // Function to create and start the horrible sound
-        function startBeeping() {
-            if (isPlaying) return;
-
-            // Start Tone.js context
-            Tone.start();
-
-            // Use a simple Monosynth (square wave is generally jarring)
-            synth = new Tone.MonoSynth({
-                oscillator: { type: "square" },
-                envelope: {
-                    attack: 0.005,
-                    decay: 0.1,
-                    sustain: 0.05,
-                    release: 0.2
-                },
-                filterEnvelope: {
-                    attack: 0.006,
-                    decay: 0.2,
-                    sustain: 0.1,
-                    release: 0.1,
-                    baseFrequency: 200,
-                    octaves: 3
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'wf-gold': '#ffd700',
+                        'wf-primary': '#4f46e5', /* Arc 1 - Awakening */
+                        'wf-secondary': '#dc2626', /* Arc 2 - Natah to Sacrifice (The Revelation) */
+                        'wf-tertiary': '#10b981', /* Arc 3 - The New War Saga */
+                        'wf-quaternary': '#06b6d4', /* Arc 4 - Void War (Required) */
+                        'wf-optional': '#eab308', /* Optional/Side Quest color */
+                        'wf-accent': '#a78bfa',
+                        'wf-text-light': '#f3f4f6',
+                        'wf-danger': '#dc2626', /* Critical quest borders */
+                        'wf-openworld': '#eab308', /* Open World Unlock Color */
+                        'wf-side': '#3b82f6', /* Side Quests color */
+                        'wf-warframe': '#9333ea', /* Warframe Quest color */
+                    }
                 }
-            }).toDestination();
-
-            // Create a looping event (the "heart monitor" sound)
-            loop = new Tone.Loop(time => {
-                // Play a high, unsettling frequency
-                synth.triggerAttackRelease("G5", "16n", time);
-            }, "0.7s"); // Beeps every 0.7 seconds
-
-            loop.start(0);
-            Tone.Transport.start();
-            isPlaying = true;
-
-            document.getElementById('audio-button-container').innerHTML = `
-                <button onclick="stopBeeping()" class="bg-red-600 text-white p-3 rounded-md shadow-lg hover:shadow-xl transition duration-150">
-                    Mute Auditory Stimulus
-                </button>
-            `;
-            console.log("Unsettling audio loop started.");
-        }
-
-        // Function to stop the sound
-        function stopBeeping() {
-            if (loop) loop.stop(0);
-            if (synth) synth.dispose();
-            Tone.Transport.stop();
-            isPlaying = false;
-            document.getElementById('audio-button-container').innerHTML = `
-                <button onclick="startBeeping()" class="bg-green-600 text-white border-2 border-red-800 px-6 py-3 text-xl font-bold rounded-none shadow-md">
-                    Initiate Required Auditory Monitoring Loop
-                </button>
-            `;
-            console.log("Audio loop stopped.");
-        }
-
-        // Custom Modal replacement for alert()
-        function showCustomModal(message) {
-            const modal = document.getElementById('custom-modal');
-            const modalMessage = document.getElementById('modal-message');
-            modalMessage.textContent = message;
-            modal.classList.remove('hidden');
-        }
-
-        function closeModal() {
-            document.getElementById('custom-modal').classList.add('hidden');
-        }
-
-        // Simulate main form submission error
-        function submitForm(event) {
-            event.preventDefault();
-            // Intentionally fail the form submission 100% of the time with 'professional' error jargon
-            showCustomModal("ERROR 910: Critical Data Flow Interruption. Your Patient Flow Metrics Optimization request has failed due to unaddressed legacy system dependencies. Kindly retry in 3-5 business quarters.");
-        }
-
-        // NEW: Function to toggle the login modal visibility
-        function toggleLoginModal(show) {
-            const modal = document.getElementById('login-modal');
-            if (show) {
-                modal.classList.remove('hidden');
-            } else {
-                modal.classList.add('hidden');
             }
         }
 
-        // NEW: Function to handle the always-failing login attempt
-        function submitLoginForm(event) {
-            event.preventDefault();
-            toggleLoginModal(false); // Close the login form
+        /* --- Quest Data Store --- */
+        const QUEST_DATA = {
+            // ARC 1 - Core Progression
+            'awakening': {
+                title: "Awakening",
+                prereq: "None (First Log-in)",
+                arc: "ARC 1",
+                description: `
+                    After the cinematic intro, the player is prompted to choose their starter **Warframe**:
+                    <ul class="list-disc ml-6 space-y-1 text-gray-300">
+                        <li>**Excalibur**: A melee-oriented Warframe with balanced mobility and offense, starting ability is **Slash Dash** (dash forward to cut enemies).</li>
+                        <li>**Mag**: A caster Warframe with great crowd-controlling abilities, starting ability is **Pull** (magnetically pulls enemies).</li>
+                        <li>**Volt**: A speedy Warframe that deals Electricity damage, starting ability is **Shock** (launches an electric projectile that chains).</li>
+                    </ul>
+                    <p class="mt-4">
+                        The chosen Warframe awakes in the midst of a crowd of **Grineer** and is approached by **Captain Vor**, who plants an **Ascaris** device on them. The Lotus intervenes, allowing the Tenno to fight back against the soldiers.
+                    </p>
+                    <p class="mt-4">
+                        This level plays out as a tutorial, with gradual progression through gameplay elements including **jumping, melee weapons, double jumping, crouching, sliding, secondary weapons, wall dashing, bullet jumping, primary weapons, aim gliding, and finally hacking** and timed defense.
+                    </p>
+                    <p class="mt-4">
+                        Players select one of each weapon type:
+                        <ul class="list-disc ml-6 space-y-1 text-gray-300">
+                            <li>**Melee**: **Skana** (Sword) or **Bo** (Staff).</li>
+                            <li>**Sidearm**: **Lato** (Accurate sidearm) or **Kunai** (Silent throwing knives).</li>
+                            <li>**Primary**: **Braton** (Full-auto rifle) or **Paris** (Silent bow).</li>
+                        </ul>
+                    </p>
+                    <p class="mt-4">
+                        The Tenno soon finds their old ship, an Orokin-Era **Liset**. **Ordis**, its onboard AI, mistakes the Tenno for a Grineer soldier but quickly comes around and begins charging the ship's engines. The player automatically receives the unselected primary weapon in their inventory.
+                    </p>
+                `,
+                majorUnlock: "**Warframe Selection**, Ship Interior access, Basic Movement Mastery, Orbiter's Cephalon (**Ordis**)."
+            },
+            'vors_prize': {
+                title: "Vor's Prize",
+                prereq: "Awakening",
+                arc: "ARC 1",
+                description: "Learn core systems, fight Captain Vor, and unlock your **Orbiter ship** and the essential **Modding** system. This quest is critical for early game progression.",
+                majorUnlock: "Navigation Console, Modding, Planets (Earth and Mercury)."
+            },
+            'once_awake': { 
+                title: "Once Awake", 
+                prereq: "Venus Junction", 
+                arc: "ARC 1", 
+                description: "Introduces the highly aggressive **Infested** faction and their primary threat.", 
+                majorUnlock: "Infested Faction introduction." 
+            },
+            'the_archwing': { 
+                title: "The Archwing", 
+                prereq: "Mars Junction", 
+                arc: "ARC 1", 
+                description: "You must construct the **Archwing** flight system, essential for deep space missions and unlocking the path to the main story.", 
+                majorUnlock: "**Archwing**." 
+            },
             
-            // Per request: Always say wrong user or pass
-            showCustomModal("ACCESS DENIED: The credentials provided do not align with our current authentication schema. Ensure caps lock is active and try again, or consult your regional compliance officer.");
-        }
+            // Open World Quests (Optional for Next Button, but listed in ARCs)
+            'vox_solaris': {
+                title: "Vox Solaris",
+                prereq: "Reach Venus and visit Fortuna",
+                arc: "SIDE QUEST",
+                description: "A solo-only quest where the Tenno aids the people of **Fortuna** to reignite the **Solaris United** rebellion against Corpus plutocrat **Nef Anyo**.",
+                majorUnlock: "**Orb Vallis** (Open World), Fortuna Syndicate."
+            },
+            'heart_of_deimos': { 
+                title: "Heart of Deimos", 
+                prereq: "Mars Junction", 
+                arc: "SIDE QUEST", 
+                description: "A solo-only quest set deep within the infested moon **Deimos** to unlock the **Cambion Drift** Open World and access to **Necramech** blueprints.", 
+                majorUnlock: "**Cambion Drift** (Open World), Necramech Blueprints (essential pre-New War)." 
+            },
 
-        // NEW: Function to handle the 'Forgot Password' teleportation
-        function teleportToFinePrint() {
-            toggleLoginModal(false); // Close the modal
-            
-            // Per request: "Teleports" the user to the hidden, fine-print footer section
-            const footer = document.querySelector('footer');
-            if (footer) {
-                // Scroll instantly to the footer
-                footer.scrollIntoView({ behavior: 'smooth' });
-            }
-            // Display a message explaining the 'teleportation' (using the existing error modal for extra confusion)
-            setTimeout(() => {
-                showCustomModal("PASSWORD RESET PROTOCOL INITIATED: Your session has been redirected to the mandatory Legal Framework Disclosure Zone for identity verification. Please review Section 4.A for next steps.");
-            }, 800);
-        }
+            // ARC 2 - The Revelation
+            'natah': {
+                title: "Natah",
+                prereq: "Complete the Uranus Junction",
+                arc: "ARC 2",
+                description: "This quest introduces the **Sentients**, a major enemy faction, and reveals the first serious hints about the true nature of the Warframes and the Lotus's identity.",
+                majorUnlock: "The path to **The Second Dream**."
+            },
+            'second_dream': {
+                title: "The Second Dream (CRITICAL)",
+                prereq: "Neptune Junction and Natah",
+                arc: "ARC 2",
+                description: "The monumental revelation that you are a **Tenno Operator**, not the Warframe itself. This quest unlocks your true identity and new combat mechanics.",
+                majorUnlock: "The **Operator** (Transference), the **Focus System**, and Lua missions."
+            },
+            'rising_tide': { 
+                title: "Rising Tide", 
+                prereq: "The Second Dream", 
+                arc: "ARC 2", 
+                description: "You assist Cephalon Cy in salvaging and repairing a **Railjack**, the massive multi-crew capital ship (essential pre-New War).", 
+                majorUnlock: "**Railjack**." 
+            },
+            'the_war_within': {
+                title: "The War Within (CRITICAL)",
+                prereq: "Sedna Junction and The Second Dream",
+                arc: "ARC 2",
+                description: "Forces the Operator to master their void abilities, introduces the Grineer Queen, and reveals the **Kuva Fortress**. This quest is essential for end-game unlocks.",
+                majorUnlock: "**Operator Powers**, **Riven Mods**, **Kuva** resource, and **Kuva Fortress** access."
+            },
+            'sacrifice_prelude': { 
+                title: "Apostasy Prologue", 
+                prereq: "The War Within", 
+                arc: "ARC 2", 
+                description: "A short, narrative prelude mission that sets the stage for the final confrontation regarding the Lotus's disappearance.", 
+                majorUnlock: "Further Lore progression." 
+            },
+            'the_sacrifice': {
+                title: "The Sacrifice",
+                prereq: "Apostasy Prologue",
+                arc: "ARC 2",
+                description: "A deep dive into the true origins of the Warframes. This quest answers long-standing questions about the Warframes' creation.",
+                majorUnlock: "**Excalibur Umbra** Warframe."
+            },
 
-        // Initialize the custom modal, appointment form, AND NEW LOGIN FORM listener on load
-        window.onload = function() {
-            const appointmentForm = document.getElementById('appointment-form');
-            if (appointmentForm) {
-                appointmentForm.addEventListener('submit', submitForm);
-            }
+            // ARC 3 - The New War Saga
+            'new_war_prelude': { 
+                title: "New War Preludes", 
+                prereq: "The Sacrifice", 
+                arc: "ARC 3", 
+                description: "A series of short missions (*Chimera Prologue*, *Erra*, and *The Maker*) that set the stage for the devastating Sentient invasion of the Origin System.", 
+                majorUnlock: "Sentient threat escalation." 
+            },
+            'the_new_war': {
+                title: "The New War (CRITICAL CLIMAX)",
+                prereq: "Railjack (from Rising Tide) and Necramech (from Heart of Deimos)",
+                arc: "ARC 3",
+                description: "A full-scale cinematic event where the Origin System is invaded. The story reveals the **Drifter**, a parallel version of the Tenno, and drastically alters the Star Chart.",
+                majorUnlock: "**The Drifter** character, **Archon** Hunts, and **Zariman** access."
+            },
+            'duviri_paradox': {
+                title: "The Duviri Paradox",
+                prereq: "The New War (or available as an alternate starting path)",
+                arc: "ARC 3",
+                description: "This quest explores the fractured Void pocket dimension of **Duviri** and the twisted reign of **Dominus Thrax**. It integrates the **Drifter** into the main story.",
+                majorUnlock: "**Duviri** Open World, **Intrinsic** System."
+            },
             
-            // NEW: Attach listener to the new login form
-            const loginForm = document.getElementById('login-form');
-            if (loginForm) {
-                loginForm.addEventListener('submit', submitLoginForm);
-            }
+            // ARC 4 - The Void War Arc (Current Story)
+            // Required Mainline Quests
+            'whispers_walls': { 
+                title: "Whispers in the Walls", 
+                prereq: "The New War", 
+                arc: "ARC 4", 
+                description: "Introduces the Murmur faction and explores the ancient conflict with **The Man in the Wall** and the **Entrati** family. This is the new mainline story chapter.", 
+                majorUnlock: "The Entrati family, new Faction (The Murmur), Grimoire weapon type." 
+            },
+            // NEW REQUIRED QUESTS
+            'the_lotus_eaters': {
+                title: "The Lotus Eaters",
+                prereq: "Whispers in the Walls",
+                arc: "ARC 4",
+                description: "A direct continuation of the conflict with The Man in the Wall. The Tenno must choose a side in the Entrati family's ancient schism and confront revelations about the Lotus's influence on the post-New War system.",
+                majorUnlock: "New Entrati Syndicate progression, Advanced Void abilities."
+            },
+            'the_hex': {
+                title: "The Hex",
+                prereq: "The Lotus Eaters",
+                arc: "ARC 4",
+                description: `
+                    <p class="mb-4">
+                        This solo-only main Quest (released in Update 38.0, 2024-12-13) throws the **Drifter** into the year **1999** on New Year's Eve.
+                    </p>
+                    <p class="mb-4">
+                        Teaming up with the **Protoframes** known as **The Hex**, the Drifter must search for **Dr. Entrati** in the mysterious city-state of **Höllvania**, uncovering the roots of the Void conflict in the past.
+                    </p>
+                `,
+                majorUnlock: "Access to the **Protoframes** faction, **1999** setting lore, and deep dive into Dr. Entrati's past."
+            },
+            // Optional Quests
+            'zariman_angels': { 
+                title: "Angels of the Zariman *", 
+                prereq: "The New War", 
+                arc: "OPTIONAL ARC 4", 
+                description: "Returns to the **Zariman Ten Zero** ship and unlocks advanced **Operator** combat via the **Incarnon** system. This quest is a direct follow-up to The New War.", 
+                majorUnlock: "**Zariman** access, Incarnon weapons." 
+            },
+            'jade_shadows': { 
+                title: "Jade Shadows *", 
+                prereq: "The Hex", // Changed prereq to follow The Hex logically, though it's optional
+                arc: "OPTIONAL ARC 4", 
+                description: "This quest follows up on the events of the Void War arc, revealing more about the mystery surrounding the Lotus and the past of the Tenno. It unlocks the new Warframe.", 
+                majorUnlock: "**Jade** Warframe." 
+            },
+            
+            // Side & Warframe Quests (No sequential next button)
+            'veilbreaker': { 
+                title: "Veilbreaker", 
+                prereq: "The New War", 
+                arc: "SIDE QUEST", 
+                description: "Focuses on the Grineer soldier **Kahl-175** as he fights against the remaining **Archon** threat in the post-War system. This quest is primarily a weekly activity unlock.", 
+                majorUnlock: "Kahl-175, Archon Hunts." 
+            },
+            'sayas_vigil': { title: "Saya's Vigil", prereq: "Vor's Prize and visit Earth's Cetus", arc: "SIDE QUEST", description: "Unlocks the hub **Cetus** and the open-world map, the **Plains of Eidolon**.", majorUnlock: "**Plains of Eidolon** (Open World)." },
+            'stolen_dreams': { title: "Stolen Dreams", prereq: "Europa Junction", arc: "SIDE QUEST", description: "Leads to unlocking the blueprints for **Dragon Keys** and access to **Orokin Vaults**.", majorUnlock: "Orokin Vaults." },
+            'limbo_theorem': { title: "The Limbo Theorem", prereq: "Europa Junction", arc: "WARFRAME QUEST", description: "Rewards all blueprints required to craft the **Limbo** Warframe.", majorUnlock: "Limbo Warframe." },
+
         };
 
+        /* --- Quest Order for "Next Quest" Button --- */
+        // Only main storyline quests are included here. Optional quests are excluded from the linear path.
+        const QUEST_ORDER = {
+            'awakening': 'vors_prize',
+            'vors_prize': 'once_awake',
+            'once_awake': 'the_archwing', 
+            'the_archwing': 'natah', 
+            'natah': 'second_dream',
+            'second_dream': 'rising_tide',
+            'rising_tide': 'the_war_within',
+            'the_war_within': 'sacrifice_prelude',
+            'sacrifice_prelude': 'the_sacrifice',
+            'the_sacrifice': 'new_war_prelude',
+            'new_war_prelude': 'the_new_war',
+            
+            // ARC 4 Sequence: New War -> Whispers -> Lotus Eaters -> The Hex -> Jade Shadows (Jade Shadows is the current end)
+            'the_new_war': 'whispers_walls',
+            'whispers_walls': 'the_lotus_eaters', // NEW
+            'the_lotus_eaters': 'the_hex',         // NEW
+            'the_hex': 'jade_shadows',            // New end of required path before next main update
+            // 'jade_shadows' is the current end of the story, so it has no entry.
+        };
+        /* --- End Quest Data Store --- */
+
+        let activeArcId = 'arc1'; // Track which arc was active before switching to a detail view
+
+        function showQuestDetails(questId) {
+            const data = QUEST_DATA[questId];
+            const detailPage = document.getElementById('quest-detail-page');
+            const mainView = document.getElementById('main-tab-view');
+            const panelContent = document.getElementById('quest-panel-content');
+
+            if (!data) {
+                panelContent.innerHTML = `<p class="text-red-400">Error: Quest details not found for ID: ${questId}.</p>`;
+                return;
+            } 
+            
+            // 1. Determine Next Quest
+            const nextQuestId = QUEST_ORDER[questId];
+            let nextButtonHtml = '';
+
+            // Only allow Next Button if the quest is part of the strict main arc (ARC X)
+            const isMainStory = data.arc.startsWith('ARC 1') || data.arc.startsWith('ARC 2') || data.arc.startsWith('ARC 3') || data.arc.startsWith('ARC 4'); 
+
+            if (nextQuestId && QUEST_DATA[nextQuestId] && isMainStory) {
+                // Ensure Jade Shadows has a * in the button if it's the next quest
+                const nextQuestTitle = QUEST_DATA[nextQuestId].title.replace(/\s\*/g, ''); 
+                const optionalStar = nextQuestTitle !== QUEST_DATA[nextQuestId].title ? '*' : '';
+
+                nextButtonHtml = `
+                    <button onclick="showQuestDetails('${nextQuestId}')" class="flex items-center text-lg font-bold text-gray-900 bg-wf-tertiary hover:bg-wf-gold transition duration-150 p-3 rounded-xl shadow-lg ml-auto whitespace-nowrap">
+                        Next Quest: ${nextQuestTitle} ${optionalStar}
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                    </button>
+                `;
+            } else if (data.arc.includes('OPTIONAL') || data.arc.includes('SIDE')) {
+                 nextButtonHtml = `
+                    <div class="p-3 text-lg font-bold text-wf-side border border-wf-side rounded-xl ml-auto">
+                        This quest is not part of the linear main progression.
+                    </div>
+                `;
+            } else if (data.arc.startsWith('ARC 4') && !nextQuestId) {
+                 nextButtonHtml = `
+                    <div class="p-3 text-lg font-bold text-wf-gold border border-wf-gold rounded-xl ml-auto">
+                        End of Current Arc Storyline.
+                    </div>
+                `;
+            }
+
+            // 2. Build Panel Content
+            panelContent.innerHTML = `
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 border-b-4 ${data.arc.includes('OPTIONAL') ? 'border-wf-optional/50' : data.arc.startsWith('ARC') ? 'border-wf-gold/50' : 'border-wf-side/50'} pb-3">
+                    <h3 class="text-4xl sm:text-5xl font-extrabold ${data.arc.includes('OPTIONAL') ? 'text-wf-optional' : 'text-wf-gold'}">${data.title}</h3>
+                    <div class="mt-4 sm:mt-0 flex space-x-4">
+                        ${nextButtonHtml}
+                    </div>
+                </div>
+                <div class="space-y-6 mt-6 p-4 bg-gray-900/70 rounded-xl shadow-inner">
+                    <p class="text-xl ${data.arc.includes('OPTIONAL') ? 'text-wf-optional' : 'text-wf-accent'}"><strong class="font-bold text-wf-text-light">Arc Status:</strong> ${data.arc}</p>
+                    <p class="text-xl text-wf-accent p-3 bg-gray-800 rounded-lg"><strong class="font-bold text-wf-text-light">Prerequisites:</strong> ${data.prereq}</p>
+                    <div class="text-lg text-gray-300 leading-relaxed pt-2">${data.description}</div>
+                    <div class="border-t border-gray-700 pt-4">
+                            <p class="text-xl text-wf-tertiary font-semibold flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 inline mr-2 text-wf-tertiary" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 8.414V14a1 1 0 102 0V8.414l1.293 1.293a1 1 0 001.414-1.414z" clip-rule="evenodd" />
+                            </svg>
+                            <strong class="text-wf-text-light mr-2">Major Unlock:</strong> ${data.majorUnlock}
+                        </p>
+                    </div>
+                </div>
+            `;
+            
+
+            // 3. Perform the view switch
+            mainView.classList.add('hidden');
+            detailPage.classList.remove('hidden');
+            window.scrollTo(0, 0); // Scroll to top for new "page"
+        }
+
+        function goBackToArcView() {
+            const detailPage = document.getElementById('quest-detail-page');
+            const mainView = document.getElementById('main-tab-view');
+
+            // Switch back views
+            detailPage.classList.add('hidden');
+            mainView.classList.remove('hidden');
+
+            // Re-activate the previously active arc tab
+            switchTab(activeArcId);
+        }
+
+        // JavaScript for Tab Functionality
+        function setupTabs() {
+            const tabs = document.querySelectorAll('.tab-button');
+            const contents = document.querySelectorAll('.tab-content');
+
+            // 1. Explicitly hide all content on startup
+            contents.forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            function switchTab(targetId) {
+                activeArcId = targetId; // Update the actively selected arc
+
+                // Deactivate all buttons (make them default gray)
+                tabs.forEach(tab => {
+                    tab.classList.remove('bg-wf-accent', 'text-gray-900', 'shadow-lg', 'scale-105');
+                    tab.classList.add('bg-gray-700', 'text-wf-text-light', 'hover:bg-gray-600');
+                });
+
+                // Hide all content sections
+                contents.forEach(content => {
+                    content.classList.add('hidden');
+                });
+
+                // Activate the clicked button (make it yellow/accent)
+                const activeTabButton = document.querySelector(`.tab-button[data-target="${targetId}"]`);
+                if (activeTabButton) {
+                    activeTabButton.classList.remove('bg-gray-700', 'text-wf-text-light', 'hover:bg-gray-600');
+                    activeTabButton.classList.add('bg-wf-accent', 'text-gray-900', 'shadow-lg', 'scale-105');
+                }
+
+                // Show the target content
+                const activeContent = document.getElementById(targetId);
+                if (activeContent) {
+                    activeContent.classList.remove('hidden');
+                }
+            }
+
+            // Attach event listeners
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const target = tab.getAttribute('data-target');
+                    switchTab(target);
+                });
+            });
+
+            // Default to show ARC 4 on load
+            switchTab('arc4'); // Default to ARC 4 to show the new quests immediately
+        }
+
+        window.onload = setupTabs;
     </script>
+</head>
+<body class="wf-bg min-h-screen text-wf-text-light p-4 sm:p-8">
 
-    <!-- CUSTOM MODAL (Instead of alert()) - Now with hyper-formal error messages -->
-    <div id="custom-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex justify-center items-center z-50 p-4">
-        <div class="bg-white border-8 border-red-500 shadow-2xl p-6 w-full max-w-lg text-sky-900 text-center">
-            <h2 class="text-4xl font-extrabold mb-4 border-b-2 border-sky-900 pb-2">CRITICAL SYSTEM FAILURE</h2>
-            <p id="modal-message" class="text-lg mb-6 italic text-gray-700"></p>
-            <button onclick="closeModal()" class="bg-sky-700 text-white px-6 py-3 text-lg font-bold hover:bg-sky-500 transition duration-150 rounded-none">
-                Acknowledge and Terminate Session
+    <div class="max-w-4xl mx-auto">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-wf-gold mb-2 tracking-wide">
+                WARFRAME QUEST GUIDE
+            </h1>
+            <p class="text-xl text-wf-accent">Navigating the Storyline of the Tenno</p>
+            <div class="h-1 bg-wf-accent w-24 mx-auto mt-4 rounded-full"></div>
+        </header>
+
+        <!-- QUEST DETAIL PAGE (New Full-Screen View) -->
+        <div id="quest-detail-page" class="hidden min-h-[60vh] p-4 sm:p-8 bg-gray-900/60 rounded-xl shadow-2xl border-2 border-wf-gold/30">
+            <!-- Back Button -->
+            <button onclick="goBackToArcView()" class="flex items-center text-lg font-bold text-wf-accent hover:text-wf-gold transition duration-150 mb-6 p-2 rounded-lg bg-gray-800 hover:bg-gray-700 shadow-md">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                Back to Quests
             </button>
+            <div id="quest-panel-content">
+                <!-- Detailed content injected here by showQuestDetails -->
+            </div>
         </div>
-    </div>
-    <!-- END CUSTOM MODAL -->
 
-    <!-- NEW LOGIN MODAL (Fixed Overlay) -->
-    <div id="login-modal" class="hidden fixed inset-0 bg-sky-900 bg-opacity-95 flex justify-center items-center z-50 p-4">
-        <div class="bg-white border-8 border-slate-600 shadow-2xl p-8 w-full max-w-md text-sky-900">
-            <h2 class="text-3xl font-extrabold mb-6 border-b-2 border-red-600 pb-2 text-center">MANDATORY PORTAL AUTHENTICATION</h2>
-            <form id="login-form" class="space-y-4">
-                <div>
-                    <label for="username" class="block text-lg font-bold text-sky-900" style="font-family: sans-serif;">System Username:</label>
-                    <input type="text" id="username" required class="w-full p-3 border-2 border-slate-600 bg-gray-100 focus:ring-0 focus:border-red-600 rounded-none text-sky-900" placeholder="Required Legacy ID">
-                </div>
-                <div>
-                    <label for="password" class="block text-lg font-bold text-sky-900" style="font-family: sans-serif;">Encrypted Access Key:</label>
-                    <input type="password" id="password" required class="w-full p-3 border-2 border-slate-600 bg-gray-100 focus:ring-0 focus:border-red-600 rounded-none text-sky-900" placeholder="Minimum 24 Characters">
-                </div>
-                
-                <button type="submit" class="w-full bg-red-600 text-white font-extrabold py-3 text-xl hover:bg-red-700 transition duration-300 shadow-lg border-2 border-black rounded-none mt-6">
-                    PROCEED TO FINANCIAL INTERFACE
+        <!-- MAIN TAB VIEW (The Default Content) -->
+        <div id="main-tab-view">
+            
+            <!-- ARC NAVIGATION (Tab Headers) -->
+            <div class="flex flex-wrap justify-center gap-2 mb-10 p-3 bg-gray-900/50 rounded-xl shadow-inner">
+                <button class="tab-button px-4 py-2 text-sm font-bold rounded-lg transition duration-200 focus:outline-none" data-target="arc1">
+                    ARC 1 - AWAKENING
                 </button>
-            </form>
-            
-            <div class="text-center mt-4">
-                <a href="javascript:void(0)" onclick="teleportToFinePrint()" class="text-sm text-sky-700 underline hover:text-red-600 italic">
-                    Data Key Retrieval Process (Forgot Password)
-                </a>
+                <button class="tab-button px-4 py-2 text-sm font-bold rounded-lg transition duration-200 focus:outline-none" data-target="arc2">
+                    ARC 2 - NATAH TO SACRIFICE
+                </button>
+                <button class="tab-button px-4 py-2 text-sm font-bold rounded-lg transition duration-200 focus:outline-none" data-target="arc3">
+                    ARC 3 - THE NEW WAR SAGA
+                </button>
+                <button class="tab-button px-4 py-2 text-sm font-bold rounded-lg transition duration-200 focus:outline-none" data-target="arc4">
+                    ARC 4 - THE VOID WAR ARC
+                </button>
+                <button class="tab-button px-4 py-2 text-sm font-bold rounded-lg transition duration-200 focus:outline-none" data-target="side-quests">
+                    SIDE & WARFRAME QUESTS
+                </button>
+                <button class="tab-button px-4 py-2 text-sm font-bold rounded-lg transition duration-200 focus:outline-none" data-target="lore">
+                    LORE: COSMIC CHRONICLES
+                </button>
             </div>
 
-            <button onclick="toggleLoginModal(false)" class="absolute top-2 right-4 text-3xl font-extrabold text-slate-600 hover:text-red-600">&times;</button>
-        </div>
-    </div>
-    <!-- END LOGIN MODAL -->
 
-    <!-- Header Section: Sterile, Generic, and Low-Contrast -->
-    <header class="bg-white text-sky-900 p-4 border-b-4 border-slate-400 shadow-xl sticky top-0 z-10">
-        <div class="fixed-content-width mx-auto">
-            <div class="flex flex-col md:flex-row justify-between items-center">
-                <h1 class="text-5xl font-black mb-2 tracking-tighter leading-none text-red-600">
-                    HHC <span class="text-sky-900 text-2xl font-light italic">v3.1 Beta</span>
-                </h1>
-                <h2 class="text-xl italic font-normal text-gray-700 mt-2 md:mt-0">
-                    Synergistic Wellness Solutions for Optimal Patient Outcomes.
+            <!-- ARC 1: AWAKENING (Core Progression) - Content Panel -->
+            <section id="arc1" class="tab-content mb-12 hidden">
+                <h2 class="text-3xl font-bold border-b-2 border-wf-primary pb-3 mb-6 flex items-center text-wf-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-wf-gold" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z" />
+                    </svg>
+                    ARC 1: AWAKENING (Core Progression & Early Systems)
                 </h2>
-            </div>
-        </div>
-        <!-- Navigation Menu (Intentional hyper-generic and confusing links) -->
-        <nav class="mt-4 bg-slate-200 p-2 border-y border-slate-400">
-            <div class="fixed-content-width mx-auto flex flex-wrap justify-center text-base font-bold text-gray-700">
-                <a href="#" class="mx-3 my-1 p-2 bg-slate-300 hover:bg-slate-400 transition duration-100 border border-slate-500">Service Offerings</a>
-                <a href="#" class="mx-3 my-1 p-2 bg-slate-300 hover:bg-slate-400 transition duration-100 border border-slate-500">Provider Resources</a>
-                <!-- UPDATED LINK to open the login modal -->
-                <a href="javascript:void(0)" onclick="toggleLoginModal(true)" class="mx-3 my-1 p-2 bg-red-500 text-white hover:bg-red-700 transition duration-100 border border-red-800">Billing Portal LOGIN (Mandatory)</a>
-                <a href="#" class="mx-3 my-1 p-2 bg-slate-300 hover:bg-slate-400 transition duration-100 border border-slate-500">Compliance & Regulatory</a>
-            </div>
-        </nav>
-    </header>
 
-    <!-- Main Content Wrapper (Fixed width makes it look cramped on large screens and broken on small screens) -->
-    <main class="p-4 md:p-8 fixed-content-width mx-auto">
-
-        <!-- URGENT ANNOUNCEMENT SECTION (Now a horrible auto-scrolling marquee) -->
-        <section class="bg-red-100 text-red-800 p-3 mb-8 text-center border-4 border-solid border-red-500 shadow-lg">
-            <h3 class="text-xl font-extrabold mb-1">DATA FLOW ANNOUNCEMENT</h3>
-            <div class="text-sm font-light text-black bg-yellow-200">
-                <!-- MARQUEE TAG: The ultimate sign of a horrible website trying too hard -->
-                <marquee behavior="scroll" direction="left" scrollamount="10" class="py-1">
-                    ***ATTENTION: Server Migration Phase II is underway. All critical patient data access is currently subject to unpredictable latency fluctuations. Do not attempt to schedule procedures requiring pre-authorization at this time. We apologize for this required inconvenience.***
-                </marquee>
-            </div>
-        </section>
-
-        <!-- Content Columns (Now hyper-dense and corporate) -->
-        <div class="flex flex-col lg:flex-row gap-8 items-start">
-            
-            <!-- Left Column: Unsettling Corporate Imagery -->
-            <div class="w-full lg:w-1/2 p-4 bg-white border border-gray-300 shadow-md">
-                <h4 class="text-2xl font-bold mb-4 text-center text-sky-700">Our Interdisciplinary Approach</h4>
-                <!-- Generic placeholder image for corporate stock photo feel -->
-                <img src="https://placehold.co/800x450/cccccc/333333?text=Handshake+Over+Generic+Blueprint" alt="Aggressively generic image of people shaking hands over a spreadsheet" class="w-full h-auto unsettling-image object-cover" onerror="this.onerror=null; this.src='https://placehold.co/800x450/cccccc/333333?text=Error:+Image+Missing+Necessary+Metadata'">
-                <p class="text-sm mt-4 text-gray-700 leading-relaxed font-normal" style="font-family: 'Comic Neue', cursive;">
-                    Harmonious Health Center maintains a commitment to **synergistic patient-centric methodologies**. Our dedicated team leverages proprietary, cross-platform diagnostic interfaces to ensure optimized flow metrics across all clinical and administrative verticals. We are **proactive** in addressing potential resource allocation conflicts, ensuring that your wellness journey aligns seamlessly with our **operational efficiency targets**.
-                </p>
-            </div>
-
-            <!-- Right Column: Bad Form and Sound Button (still using unprofessional, poor contrast colors) -->
-            <div class="w-full lg:w-1/2 bg-slate-200 p-6 border-4 border-red-600 shadow-2xl">
-                <h4 class="text-3xl font-extrabold mb-4 text-center text-red-600">ACCESS PORTAL INITIATION</h4>
-                <p class="text-xs mb-4 italic text-sky-900 text-center">
-                    Initiating contact requires full data set submission. Incomplete fields will result in immediate system de-prioritization.
+                <p class="text-lg mb-8 text-gray-300">
+                    This initial arc focuses on setting up your Orbiter, introducing core movement and combat, and unlocking the first essential systems. **Click a quest title for the detailed focus view!**
                 </p>
 
-                <!-- Audio Activation Button - made to look like a generic corporate call-to-action -->
-                <div id="audio-button-container" class="text-center my-6">
-                     <button onclick="startBeeping()" class="bg-green-600 text-white border-2 border-red-800 px-6 py-3 text-xl font-bold rounded-none shadow-md">
-                        Initiate Required Auditory Monitoring Loop
-                    </button>
+                <!-- Quest List Container -->
+                <div class="space-y-6">
+
+                    <!-- 1. Awakening (Initial Intro) -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-l-4 border-wf-primary">
+                        <h3 class="text-2xl font-semibold text-wf-gold mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('awakening')">
+                                1. Awakening
+                            </span>
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: None (First Log-in)</p>
+                        <p class="text-gray-200">
+                            The introduction to the game, where you choose your starter Warframe and escape Captain Vor.
+                        </p>
+                    </div>
+
+                    <!-- 2. Vor's Prize -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-l-4 border-wf-primary">
+                        <h3 class="text-2xl font-semibold text-wf-gold mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('vors_prize')">
+                                2. Vor's Prize
+                            </span>
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: *Awakening*</p>
+                        <p class="text-gray-200">
+                            You unlock your **Orbiter ship** and the essential **Modding** system.
+                        </p>
+                    </div>
+
+                    <!-- 3. Once Awake -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-l-4 border-wf-primary">
+                        <h3 class="text-2xl font-semibold text-wf-gold mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('once_awake')">
+                                3. Once Awake
+                            </span>
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: Complete the **Venus Junction**</p>
+                        <p class="text-gray-200">
+                            This quest introduces new players to the highly aggressive **Infested** faction.
+                        </p>
+                    </div>
+
+                    <!-- 4. The Archwing (New) -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-l-4 border-wf-primary">
+                        <h3 class="text-2xl font-semibold text-wf-gold mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('the_archwing')">
+                                4. The Archwing
+                            </span>
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: Complete the **Mars Junction**</p>
+                        <p class="text-gray-200">
+                            You must construct the **Archwing** flight system, essential for deep space missions.
+                        </p>
+                    </div>
                 </div>
-                
-                <!-- Broken Appointment Form - now with generic, required fields -->
-                <form id="appointment-form" class="space-y-4 font-normal" style="font-family: 'Comic Neue', cursive;">
-                    <div>
-                        <label for="name" class="block text-lg font-bold text-sky-900">Primary Stakeholder Name (Legal Entity):</label>
-                        <input type="text" id="name" required class="w-full p-2 border-2 border-sky-900 bg-white focus:ring-0 focus:border-red-600 rounded-none">
+            </section>
+
+
+            <!-- ARC 2: NATAH TO SACRIFICE (The Revelation) - Content Panel -->
+            <section id="arc2" class="tab-content mb-12 hidden">
+                <h2 class="text-3xl font-bold border-b-2 border-wf-secondary pb-3 mb-6 flex items-center text-wf-secondary">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-wf-secondary" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v3.586L7.707 9.707a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 10.586V7z" clip-rule="evenodd" />
+                    </svg>
+                    ARC 2: NATAH TO SACRIFICE (The Tenno's True Identity)
+                </h2>
+
+                <p class="text-lg mb-8 text-gray-300">
+                    This arc is the core of the Warframe story, revealing the identity of the Tenno.
+                </p>
+
+                <!-- Quest List Container -->
+                <div class="space-y-6">
+
+                    <!-- 1. Natah (Arc Start) -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-l-4 border-wf-secondary">
+                        <h3 class="text-2xl font-semibold text-wf-gold mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('natah')">
+                                1. Natah
+                            </span>
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: Complete the **Uranus Junction** and *The Archwing*</p>
+                        <p class="text-gray-200">
+                            Introduces the **Sentients** and the truth about the Lotus.
+                        </p>
                     </div>
-                    <div>
-                        <label for="ssn" class="block text-lg font-bold text-sky-900">Government Identifier (For Compliance Audits):</label>
-                        <input type="password" id="ssn" required class="w-full p-2 border-2 border-sky-900 bg-white focus:ring-0 focus:border-red-600 rounded-none">
+
+                    <!-- 2. The Second Dream (Arc Climax) -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-l-4 border-wf-danger">
+                        <h3 class="text-2xl font-semibold text-red-400 mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('second_dream')">
+                                2. The Second Dream <span class="text-base text-red-600">(CRITICAL)</span>
+                            </span>
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: Complete **Neptune Junction** and *Natah*</p>
+                        <p class="text-gray-200 font-bold">
+                            The monumental revelation that you are a **Tenno Operator**, not the Warframe itself.
+                        </p>
                     </div>
-                    <div>
-                        <label for="ailment" class="block text-lg font-bold text-sky-900">Brief Statement of Current Health Metric Anomaly (3-5 Words):</label>
-                        <textarea id="ailment" required class="w-full p-2 border-2 border-sky-900 bg-white focus:ring-0 focus:border-red-600 rounded-none h-16"></textarea>
+
+                    <!-- 3. Rising Tide -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-l-4 border-wf-secondary">
+                        <h3 class="text-2xl font-semibold text-wf-gold mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('rising_tide')">
+                                3. Rising Tide
+                            </span>
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: *The Second Dream*</p>
+                        <p class="text-gray-200">
+                            You assist Cephalon Cy in salvaging and repairing a **Railjack** capital ship.
+                        </p>
                     </div>
-                    <div class="flex items-center space-x-2">
-                        <input type="checkbox" id="consent" required class="h-6 w-6 border-red-600 text-red-600 focus:ring-red-600">
-                        <label for="consent" class="text-xs text-sky-900 italic">I acknowledge the mandatory, non-negotiable Terms of Service (v4.0.1) regarding liability transference.</label>
+
+                    <!-- 4. The War Within (The second CRITICAL quest) -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-l-4 border-red-600">
+                        <h3 class="text-2xl font-semibold text-red-400 mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('the_war_within')">
+                                4. The War Within <span class="text-base text-red-600">(CRITICAL)</span>
+                            </span>
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: Complete **Sedna Junction** and *The Second Dream*</p>
+                        <p class="text-gray-200 font-bold">
+                            Unlocks **Operator Powers** and **Riven Mods**.
+                        </p>
                     </div>
-                    <button type="submit" class="w-full bg-sky-700 text-white font-extrabold py-3 text-xl hover:bg-sky-500 transition duration-300 shadow-lg border-2 border-black rounded-none">
-                        SUBMIT DATA PACKAGE FOR REVIEW
-                    </button>
-                </form>
-            </div>
+
+                    <!-- 5. Apostasy Prologue -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-l-4 border-wf-secondary">
+                        <h3 class="text-2xl font-semibold text-wf-gold mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('sacrifice_prelude')">
+                                5. Apostasy Prologue
+                            </span>
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: *The War Within*</p>
+                        <p class="text-gray-200">
+                            A short, narrative prelude mission setting up the final confrontation of the arc.
+                        </p>
+                    </div>
+                    
+                    <!-- 6. The Sacrifice -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-l-4 border-wf-secondary">
+                        <h3 class="text-2xl font-semibold text-wf-gold mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('the_sacrifice')">
+                                6. The Sacrifice
+                            </span>
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: *Apostasy Prologue*</p>
+                        <p class="text-gray-200">
+                            A deep dive into the true origins of the Warframes, rewarding the **Excalibur Umbra** Warframe.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ARC 3: THE NEW WAR SAGA - Content Panel -->
+            <section id="arc3" class="tab-content mb-12 hidden">
+                <h2 class="text-3xl font-bold border-b-2 border-wf-tertiary pb-3 mb-6 flex items-center text-wf-tertiary">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-wf-tertiary" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 2a8 8 0 100 16 8 8 0 000-16zM6.5 9a.5.5 0 01.5-.5h6a.5.5 0 010 1H7a.5.5 0 01-.5-.5z" clip-rule="evenodd" />
+                    </svg>
+                    ARC 3: THE NEW WAR SAGA (Prelude and Climax)
+                </h2>
+
+                <p class="text-lg mb-8 text-gray-300">
+                    This arc leads to and concludes the full-scale Sentient invasion.
+                </p>
+
+                <div class="space-y-6">
+                    <!-- 1. New War Preludes -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-l-4 border-wf-tertiary">
+                        <h3 class="text-2xl font-semibold text-wf-gold mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('new_war_prelude')">
+                                1. New War Preludes
+                            </span>
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: *The Sacrifice*</p>
+                        <p class="text-gray-200">
+                            A series of short missions (*Chimera Prologue*, *Erra*, and *The Maker*) that set the stage for the Sentient invasion.
+                        </p>
+                    </div>
+
+                    <!-- 2. The New War (Climax) -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-l-4 border-red-600">
+                        <h3 class="text-2xl font-semibold text-red-400 mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('the_new_war')">
+                                2. The New War <span class="text-base text-red-600">(CRITICAL CLIMAX)</span>
+                            </span>
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: **Railjack** (from Rising Tide) and **Necramech** (from Heart of Deimos)</p>
+                        <p class="text-gray-200 font-bold">
+                            A full-scale cinematic event revealing the **Drifter** and dramatically altering the Star Chart.
+                        </p>
+                    </div>
+
+                    <!-- The Duviri Paradox (Listed separately as it's an alternate entry point) -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-l-4 border-wf-accent/50 border-dashed">
+                        <h3 class="text-2xl font-semibold text-wf-accent mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('duviri_paradox')">
+                                The Duviri Paradox
+                            </span>
+                            <span class="text-sm text-gray-400 font-light">(Optional Start / Post-New War)</span>
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: *The New War* (or alternate starting path)</p>
+                        <p class="text-gray-200">
+                            Explores the fractured Void pocket dimension of **Duviri** and the twisted reign of **Dominus Thrax**. It integrates the **Drifter** into the main story.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ARC 4: THE VOID WAR ARC - Content Panel (Updated) -->
+            <section id="arc4" class="tab-content mb-12 hidden">
+                <h2 class="text-3xl font-bold border-b-2 border-wf-quaternary pb-3 mb-6 flex items-center text-wf-quaternary">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-wf-quaternary" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M10 3.5a1 1 0 00-1 1V5a1 1 0 002 0v-.5a1 1 0 00-1-1zM5 9a1 1 0 00-1 1v1a1 1 0 002 0v-1a1 1 0 00-1-1zm10 0a1 1 0 00-1 1v1a1 1 0 002 0v-1a1 1 0 00-1-1zM8 15a1 1 0 00-1 1v.5a1 1 0 002 0V16a1 1 0 00-1-1zm4-1a1 1 0 00-1 1v.5a1 1 0 002 0V15a1 1 0 00-1-1z" />
+                    </svg>
+                    ARC 4: THE VOID WAR ARC (The Murmur & Beyond)
+                </h2>
+
+                <p class="text-lg mb-8 text-gray-300">
+                    This is the ongoing narrative arc dealing with the consequences of the New War and the mysteries of the Void, leading to the **Tau System**.
+                </p>
+
+                <div class="space-y-6">
+
+                    <!-- 1. Whispers in the Walls (New Mainline Start) -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg border-l-4 border-wf-quaternary">
+                        <h3 class="text-2xl font-semibold text-wf-quaternary mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('whispers_walls')">
+                                1. Whispers in the Walls
+                            </span>
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: *The New War*</p>
+                        <p class="text-gray-200">
+                            Introduces the Murmur faction and explores the ancient conflict with **The Man in the Wall**.
+                        </p>
+                    </div>
+                    
+                    <!-- 2. The Lotus Eaters (NEW REQUIRED QUEST) -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg border-l-4 border-wf-quaternary">
+                        <h3 class="text-2xl font-semibold text-wf-quaternary mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('the_lotus_eaters')">
+                                2. The Lotus Eaters
+                            </span>
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: *Whispers in the Walls*</p>
+                        <p class="text-gray-200">
+                            A direct continuation of the conflict with The Man in the Wall. The Tenno must choose a side in the Entrati family's ancient schism and confront revelations about the Lotus's influence on the post-New War system.
+                        </p>
+                    </div>
+
+                    <!-- 3. The Hex (NEW REQUIRED QUEST - UPDATED DESCRIPTION) -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg border-l-4 border-wf-quaternary">
+                        <h3 class="text-2xl font-semibold text-wf-quaternary mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('the_hex')">
+                                3. The Hex
+                            </span>
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: *The Lotus Eaters*</p>
+                        <p class="text-gray-200">
+                            The **Hex** is a solo-only main Quest, released in Update 38.0 (2024-12-13). The **Drifter** travels to the year of **1999** on New Year's Eve and teams up with the **Protoframes** known as **The Hex** try to locate **Dr. Entrati** in the city-state of **Höllvania**.
+                        </p>
+                    </div>
+
+                    <!-- 4. Angels of the Zariman (Optional) -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg border-l-4 border-wf-optional">
+                        <h3 class="text-2xl font-semibold text-wf-optional mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('zariman_angels')">
+                                Angels of the Zariman *
+                            </span>
+                            <span class="text-base text-gray-400 font-light">(Optional for Main Story)</span>
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: *The New War*</p>
+                        <p class="text-gray-200">
+                            Returns to the **Zariman Ten Zero** ship and unlocks advanced **Operator** combat via the **Incarnon** system.
+                        </p>
+                    </div>
+                    
+                    <!-- 5. Jade Shadows (Optional) -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg border-l-4 border-wf-optional">
+                        <h3 class="text-2xl font-semibold text-wf-optional mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('jade_shadows')">
+                                Jade Shadows *
+                            </span>
+                             <span class="text-base text-gray-400 font-light">(Optional for Main Story)</span>
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: *The Hex*</p>
+                        <p class="text-gray-200">
+                            This quest follows up on the events of the Void War arc, revealing more about the mystery surrounding the Lotus and the past of the Tenno. It unlocks the new Warframe.
+                        </p>
+                    </div>
+                </div>
+                <div class="mt-8 p-4 bg-gray-900 rounded-lg text-sm text-gray-400">
+                    <p>* Quests marked with an asterisk are important lore-wise but are often not strict requirements to unlock the next **major** mainline quest.</p>
+                </div>
+            </section>
+
+
+            <!-- SIDE QUESTS AND WARFRAME QUESTS - Content Panel (Updated) -->
+            <section id="side-quests" class="tab-content mb-12 hidden">
+                <h2 class="text-3xl font-bold border-b-2 border-wf-side pb-3 mb-6 flex items-center text-wf-side">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-wf-side" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 6h12a1 1 0 100-2H4a1 1 0 100 2zm1-2a1 1 0 00-1 1v10a1 1 0 001 1h10a1 1 0 001-1V5a1 1 0 00-1-1H5z" />
+                    </svg>
+                    SIDE QUESTS & WARFRAME QUESTS (Optional Systems & Frames)
+                </h2>
+
+                <p class="text-lg mb-8 text-gray-300">
+                    These quests are generally optional, unlock Open Worlds, Warframes, or introduce additional systems.
+                </p>
+
+                <div class="space-y-6">
+                    
+                    <!-- Veilbreaker (Moved here) -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-l-4 border-wf-side">
+                        <h3 class="text-2xl font-semibold text-wf-side mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('veilbreaker')">
+                                Veilbreaker
+                            </span>
+                             (Kahl-175 / Archons)
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: *The New War*</p>
+                        <p class="text-gray-200">
+                            Focuses on the Grineer soldier **Kahl-175** as he fights against the remaining **Archon** threat. Unlocks weekly Archon Hunts.
+                        </p>
+                    </div>
+
+                    <!-- Open World Quests -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-l-4 border-wf-openworld">
+                        <h3 class="text-2xl font-semibold text-wf-openworld mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('sayas_vigil')">
+                                Saya's Vigil
+                            </span>
+                             (Plains of Eidolon)
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: Complete *Vor's Prize* and visit Earth's Cetus</p>
+                        <p class="text-gray-200">
+                            Unlocks the hub **Cetus** and the open-world map, the **Plains of Eidolon**.
+                        </p>
+                    </div>
+                    
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-l-4 border-wf-openworld">
+                        <h3 class="text-2xl font-semibold text-wf-openworld mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('vox_solaris')">
+                                Vox Solaris
+                            </span>
+                            (Orb Vallis)
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: Reach **Venus** and visit Fortuna</p>
+                        <p class="text-gray-200">
+                            A solo-only quest to unlock the **Orb Vallis** Open World on Venus.
+                        </p>
+                    </div>
+
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-l-4 border-wf-openworld">
+                        <h3 class="text-2xl font-semibold text-wf-openworld mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('heart_of_deimos')">
+                                Heart of Deimos
+                            </span>
+                            (Cambion Drift)
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: Complete the **Mars Junction**</p>
+                        <p class="text-gray-200">
+                            Unlocks the infested moon **Deimos** and the **Cambion Drift** Open World.
+                        </p>
+                    </div>
+
+
+                    <!-- Other Side Quests -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-l-4 border-wf-side">
+                        <h3 class="text-2xl font-semibold text-wf-gold mb-2">
+                             <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('stolen_dreams')">
+                                Stolen Dreams
+                            </span>
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: Complete the **Europa Junction**</p>
+                        <p class="text-gray-200">
+                            Leads to unlocking the blueprints for **Dragon Keys** and access to **Orokin Vaults**.
+                        </p>
+                    </div>
+
+                    <!-- Warframe Acquisition Quest Example -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-l-4 border-wf-warframe">
+                        <h3 class="text-2xl font-semibold text-wf-warframe mb-2">
+                            <span class="cursor-pointer hover:text-white transition duration-150 underline" onclick="showQuestDetails('limbo_theorem')">
+                                The Limbo Theorem
+                            </span>
+                             (Limbo)
+                        </h3>
+                        <p class="text-sm font-medium text-wf-accent mb-3">Prerequisite: Complete the **Europa Junction**</p>
+                        <p class="text-gray-200">
+                            Rewards all blueprints required to craft the **Limbo** Warframe.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- LORE: COSMIC CHRONICLES - Content Panel (New) -->
+            <section id="lore" class="tab-content mb-12 hidden">
+                <h2 class="text-3xl font-bold border-b-2 border-wf-gold pb-3 mb-6 flex items-center text-wf-gold">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-wf-accent" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M10 2a8 8 0 100 16 8 8 0 000-16zm-5 8a5 5 0 015-5v5h5a5 5 0 01-5 5V10z" />
+                    </svg>
+                    LORE: COSMIC CHRONICLES (A History of the Origin System)
+                </h2>
+
+                <p class="text-lg mb-8 text-gray-300">
+                    This section details the full history of the Origin System, from the Gilded Age to the current Void War arc, based on Cephalon's recorded memory segments.
+                </p>
+
+                <div class="space-y-8">
+
+                    <!-- The Orokin Empire -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg border-l-4 border-wf-accent">
+                        <h3 class="text-2xl font-semibold text-wf-accent mb-2">1. The Gilded Age of the Orokin</h3>
+                        <p class="text-gray-200 leading-relaxed">
+                            Before the **Tenno** assumed control, the **Origin solar system** was home to the **Orokin Empire**, an extremely advanced, yet morally corrupt, version of humankind...
+                        </p>
+                    </div>
+                </div>
+            </section>
+
         </div>
+        <!-- END MAIN TAB VIEW -->
 
-    </main>
 
-    <!-- Footer Section: Unreadable Fine Print in Hyper-Formal Tone -->
-    <footer class="mt-12 p-2 bg-sky-900 text-gray-300 border-t-8 border-solid border-red-600">
-        <div class="text-center fixed-content-width mx-auto">
-            <p class="text-xs font-light tracking-wide leading-4 italic text-yellow-300" style="font-size: 9px;">
-                © 2024 Harmonious Health Center, L.P. All rights reserved. Access to this digital repository is contingent upon absolute adherence to the governing legal framework. Confidentiality protocols are subject to external auditing and legislative mandates. The provision of any medical recommendation contained within this site is strictly hypothetical and should not be construed as actionable clinical guidance. Operating efficiency metrics are subject to proprietary resource management algorithms and are not publicly disclosed. Unauthorized data harvesting will result in immediate termination of the session and notification of relevant authorities.
-            </p>
-            <p class="text-sm mt-1 text-white font-bold tracking-widest">
-                CORPORATE HEADQUARTERS: Unit B-4, 123 Industrial Park, Legacy Systems Sector.
-            </p>
-        </div>
-    </footer>
-
+        <footer class="text-center mt-12 pt-6 border-t border-gray-700 text-sm text-gray-500">
+            &copy; 2024 Tenno Guide Draft
+        </footer>
+    </div>
 </body>
 </html>
